@@ -102,8 +102,7 @@ router.post('/orders', function (req, res) {
     subtotal: totals.subtotal,
     discount: totals.discount,
     tax: totals.tax,
-    total: totals.total,
-    billingBreakdown: totals
+    total: totals.total
   });
 
   store.appendAudit(db, 'ORDER_CREATED', 'Order #' + order.id + ' (' + customerName + ') ₹' + order.total.toFixed(2));

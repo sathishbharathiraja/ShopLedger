@@ -13,20 +13,14 @@ router.get('/customers', function (req, res) {
 });
 
 router.post('/customers/:id/settle', function (req, res) {
-  var body = req.body || {};
-  var rawAmount = body.amount;
-  var validAmount = typeof rawAmount === 'number' ||
-    (typeof rawAmount === 'string' && /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(rawAmount.trim()));
-  var amount = validAmount ? Number(rawAmount) : NaN;
-  if (!isFinite(amount) || amount <= 0) {
-    return res.status(400).json({ error: 'Settlement amount must be a positive valid amount' });
-  }
-
   var db = store.read();
+  var body = req.body || {};
+
+  // Pass amount directly from request payload
   var result = ledger.recordSettlement(
     db,
     req.params.id,
-    amount,
+    body.amount,
     body.mode || 'upi',
     body.note || ''
   );
@@ -38,7 +32,7 @@ router.post('/customers/:id/settle', function (req, res) {
   store.appendAudit(
     db,
     'KHATA_SETTLEMENT',
-    result.customer.name + ' settled ₹' + result.settlement.amount + ' via ' + (body.mode || 'upi').toUpperCase()
+    result.customer.name + ' settled ₹' + body.amount + ' via ' + (body.mode || 'upi').toUpperCase()
   );
   store.write(db);
 
